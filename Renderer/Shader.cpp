@@ -161,6 +161,7 @@ void Shader::CreatePipelineState(PipelineStateDefs _def)
 	M_ASSERT(SUCCEEDED(res), "Failed to create graphics pipeline state");
 }
 
+
 void Shader::CreateConstantBuffer(UINT64 _bufferSize)
 {
 	auto r = &Renderer::GetInstance();
