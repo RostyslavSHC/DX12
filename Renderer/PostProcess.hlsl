@@ -45,12 +45,12 @@ float4 PSMain(VS_OUTPUT input) : SV_Target
         float2(offset, -offset) // bottom-right
     };
 
-    // Blur kernel (Gaussian-ish)
+    // Sharpen kernel
     float kernel[9] =
     {
-        1.0 / 16.0, 2.0 / 16.0, 1.0 / 16.0,
-        2.0 / 16.0, 4.0 / 16.0, 2.0 / 16.0,
-        1.0 / 16.0, 2.0 / 16.0, 1.0 / 16.0
+        -1, -1, -1,
+        -1, 9, -1,
+        -1, -1, -1
     };
 
     float3 sampleTex[9];
