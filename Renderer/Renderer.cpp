@@ -1,5 +1,6 @@
 #include "Renderer.h"
 #include "Shader.h"
+#include "PostProcessor.h"
 
 // Default constructor
 Renderer::Renderer()
@@ -25,6 +26,7 @@ Renderer::Renderer()
     m_viewport = {};
     m_scissorRect = {};
     m_commands = nullptr;
+    m_postProcessor = nullptr;
 }
 
 // Destructor
@@ -49,6 +51,9 @@ void Renderer::ConfigurePipeline(bool _userWarpDevice, HWND _hwnd, int _wWidth, 
     CreateFence(); // Create the fence
     CreateViewport(_wWidth, _wHeight);
 
+    m_postProcessor = new PostProcessor();
+    m_postProcessor->Initialize();
+
     // Do not support fullscreen transitions yet
     m_factory->MakeWindowAssociation(_hwnd, DXGI_MWA_NO_ALT_ENTER);
     m_initialized = true;
@@ -68,7 +73,7 @@ void Renderer::CreateDepthBufferView(int _wWidth, int _wHeight)
     dsvHeapDesc.NumDescriptors = 1;
     dsvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
     dsvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-    M_ASSERT(SUCCEEDED(m_device->CreateDescriptorHeap(&dsvHeapDesc, IID_PPV_ARGS(&m_dsvHeap))),"Failed to create depth buffer descriptor heap.");
+    M_ASSERT(SUCCEEDED(m_device->CreateDescriptorHeap(&dsvHeapDesc, IID_PPV_ARGS(&m_dsvHeap))), "Failed to create depth buffer descriptor heap.");
 
     D3D12_RESOURCE_DESC depthDesc = {};
     depthDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
@@ -221,7 +226,7 @@ void Renderer::CreateSwapChain(HWND _hwnd, int _wWidth, int _wHeight)
 {
     // Describe and create the swap chain
     DXGI_SWAP_CHAIN_DESC1 swapChainDesc = {}; // Describe the swap chain
-    swapChainDesc.BufferCount = m_frameCount;
+    swapChainDesc.BufferCount = m_swapChainCount;
     swapChainDesc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
     swapChainDesc.Width = _wWidth;
     swapChainDesc.Height = _wHeight;
@@ -250,7 +255,7 @@ void Renderer::CreateRenderTargetView()
 {
     // Describe and create a render target view (RTV) descriptor heap
     D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {}; // Describe the RTV descriptor heap
-    rtvHeapDesc.NumDescriptors = m_frameCount;
+    rtvHeapDesc.NumDescriptors = m_swapChainCount + m_postFrameCount;
     rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
     rtvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
 
@@ -265,7 +270,7 @@ void Renderer::CreateRenderTargetView()
     CD3DX12_CPU_DESCRIPTOR_HANDLE rtvHandle(m_rtvHeap->GetCPUDescriptorHandleForHeapStart()); // Get the start of the RTV descriptor heap
 
     // Create a RTV for each back buffer
-    for (UINT n = 0; n < m_frameCount; n++)
+    for (UINT n = 0; n < m_swapChainCount; n++)
     {
         M_ASSERT(SUCCEEDED(m_swapChain->GetBuffer(
             n,
@@ -302,33 +307,51 @@ void Renderer::Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj)
 {
     if (!m_initialized) return;
 
-    m_commands->Reset();
-    m_commands->AddBarrier(m_renderTargets[m_frameIndex].Get(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
-    CD3DX12_CPU_DESCRIPTOR_HANDLE rtvHandle(m_rtvHeap->GetCPUDescriptorHandleForHeapStart(), m_frameIndex, m_rtvDescriptorSize);
-    auto dsvHandle = m_dsvHeap->GetCPUDescriptorHandleForHeapStart();
+    m_postProcessor->GetShader()->ResetCurrentObjectIndex();
+    ID3D12Resource* sceneTexRes = m_postProcessor->GetTexRenderTarget()->GetTexture().Get();
     auto c = m_commands->GetCommandList().Get();
+    auto dsvHandle = m_dsvHeap->GetCPUDescriptorHandleForHeapStart();
+    auto rtvHandle = m_postProcessor->GetRTVHandle();
+    m_commands->Reset();
+
+    // Step 1: Render 3D models to scene texture
+    m_commands->AddBarrier(sceneTexRes, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
     c->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
-    c->RSSetViewports(1, &m_viewport);
-    c->RSSetScissorRects(1, &m_scissorRect);
     c->ClearRenderTargetView(rtvHandle, m_bgColor, 0, nullptr);
     c->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-
-    for (auto& renderable : _renderables)
+    c->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    c->RSSetViewports(1, &m_viewport);
+    c->RSSetScissorRects(1, &m_scissorRect);
+    for (size_t i = 0; i < _renderables.size(); ++i)
     {
+        auto& renderable = _renderables[i];
         Shader* s = renderable->GetShader();
         s->SetPipelineState(renderable);
         s->BindObjectCB();
         // for (int count = 0; count < 1000; count++)
         // {
-            renderable->Render(_viewProj);
+        renderable->Render(_viewProj);
         // }
         renderable->GetShader()->IncrementCurrentObjectIndex();
     }
 
-    m_commands->Close();
-    m_commands->Execute();
-    m_commands->GetCommandList()->Reset(m_commands->GetCommandAllocator().Get(), nullptr);
-    FontController::GetInstance().WriteBuffered(m_frameIndex);
+    // Step 2: Transition scene texture to shader resource
+    m_commands->AddBarrier(sceneTexRes, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+
+    // Step 3: Transition back buffer to render target
+    m_commands->AddBarrier(m_renderTargets[m_frameIndex].Get(), D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+
+    // Render the fullscreen quad with the scene texture as input
+    CD3DX12_CPU_DESCRIPTOR_HANDLE backBufferRTV(m_rtvHeap->GetCPUDescriptorHandleForHeapStart(), m_frameIndex, m_rtvDescriptorSize);
+    c->OMSetRenderTargets(1, &backBufferRTV, FALSE, nullptr);
+    c->RSSetViewports(1, &m_viewport);
+    c->RSSetScissorRects(1, &m_scissorRect);
+    ShaderPostProcess* postShader = (ShaderPostProcess*)m_postProcessor->GetShader();
+    postShader->SetPipelineState(m_postProcessor);
+    postShader->BindObjectCB();
+    m_postProcessor->Render(XMMatrixIdentity());
+
+    // Step 4: Transition back buffer to present
     m_commands->AddBarrier(m_renderTargets[m_frameIndex].Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
     m_commands->Close();
     m_commands->Execute();
@@ -344,6 +367,11 @@ void Renderer::Destroy()
     WaitForPreviousFrame();
     CloseHandle(m_fenceEvent);
     delete m_commands;
+    if (m_postProcessor != nullptr)
+    {
+        delete m_postProcessor;
+        m_postProcessor = nullptr;
+    }
 }
 
 /*

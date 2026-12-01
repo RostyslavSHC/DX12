@@ -6,6 +6,7 @@
 enum VertexTypes
 {
     EN_VT_POS = 0,
+    EN_VT_POSTEX,
     EN_VT_POSCOLTEX,
     EN_VT_POSNRMTEX,
     EN_VT_POSNRMTEXTANBIT
@@ -24,6 +25,18 @@ struct VTX_Pos : VTX_Base
     D3D12_INPUT_ELEMENT_DESC InputElementDescs[1] =
     {
         { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
+    };
+};
+
+
+struct VTX_PosTex : VTX_Base
+{
+    virtual VertexTypes GetVertexType() override { return EN_VT_POSTEX; }
+
+    D3D12_INPUT_ELEMENT_DESC InputElementDescs[2] =
+    {
+        { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+        { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
     };
 };
 

@@ -204,6 +204,18 @@ void Mesh::CreateVertexBuffer(string _fileName)
         vertexBufferStride = 8 * sizeof(float);
         break;
 
+    case EN_VT_POSTEX:
+        for (auto& v : objLoader.GetVertices())
+        {
+            meshData.push_back(v.pos.x);
+            meshData.push_back(v.pos.y);
+            meshData.push_back(v.pos.z);
+            meshData.push_back(v.tex.u);
+            meshData.push_back(v.tex.v);
+        }
+        vertexBufferStride = 5 * sizeof(float);
+        break;
+
     case EN_VT_POS:
         for (auto& v : objLoader.GetVertices())
         {

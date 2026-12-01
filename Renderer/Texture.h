@@ -13,6 +13,7 @@ public:
 
     // Accessors
     int GetIndex() { return m_index; }
+	ComPtr<ID3D12Resource>& GetTexture() { return m_texture; }
 
     // Methods
     void Initialize(string _filename, Shader* _shader);

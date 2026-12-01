@@ -87,6 +87,14 @@ void Shader::CreatePipelineState()
 	m_psoDescBase.RasterizerState.FillMode = D3D12_FILL_MODE_WIREFRAME;
 	m_psoDescBase.DepthStencilState.DepthEnable = TRUE;
 	CreatePipelineState(EN_PSD_WIREFRAME);
+
+	m_psoDescBase.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
+	m_psoDescBase.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
+	m_psoDescBase.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+	m_psoDescBase.DepthStencilState.DepthEnable = FALSE;
+	m_psoDescBase.DSVFormat = DXGI_FORMAT_UNKNOWN; // No depth buffer used here
+	CreatePipelineState(EN_PSD_POST_PROCESS);
+
 }
 
 void Shader::CreatePipelineState(PipelineStateDefs _def)

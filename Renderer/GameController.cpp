@@ -24,7 +24,7 @@ void GameController::Initialize(HINSTANCE _hInstance, int _nShowCmd)
     m_windowC->Create(_hInstance, _nShowCmd, WindowMode::WINDOWED);
     m_renderer = &Renderer::GetInstance();
     m_renderer->ConfigurePipeline(false, m_windowC->GetHWND(), m_windowC->GetWindowWidth(), m_windowC->GetWindowHeight());
-    FontController::GetInstance().Initialize(m_renderer->GetDevice().Get(), m_renderer->GetCommands(), m_renderer->GetRenderTargets(), Renderer::GetFrameCount());
+    FontController::GetInstance().Initialize(m_renderer->GetDevice().Get(), m_renderer->GetCommands(), m_renderer->GetRenderTargets(), Renderer::GetSwapChainCount());
     
     Camera::SetCurrent(new Camera(m_windowC->GetWindowWidth(), m_windowC->GetWindowHeight())); // Create the camera
     m_toolsC = &ToolsController::GetInstance();

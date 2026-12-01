@@ -101,6 +101,13 @@ void OBJLoader::ProcessOBJ()
                             v = { m_positions[stoi(indices[0]) - 1], m_texcoords[stoi(indices[1]) - 1],
                                 m_normals[stoi(indices[2]) - 1] };
                         }
+
+                        else if (m_texcoords.size() > 0)
+                        {
+                            v = { m_positions[stoi(indices[0]) - 1], m_texcoords[stoi(indices[1]) - 1],
+                                  { 0, 0, 0 } };
+                        }
+
                         else
                         {
                             v = { m_positions[stoi(indices[0]) - 1],{ 0, 0, 0 },{ 0, 0, 0 } };

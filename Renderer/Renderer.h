@@ -2,6 +2,8 @@
 
 #include "StandardIncludes.h"
 
+class PostProcessor;
+
 class Renderer : public Singleton<Renderer>
 {
 public:
@@ -11,6 +13,8 @@ public:
 
     // Accessors
     static const UINT GetFrameCount() { return m_frameCount; } // Get the frame count
+    static const UINT GetSwapChainCount() { return m_swapChainCount; }
+    static const UINT GetPostFrameCount() { return m_postFrameCount; }
     UINT GetFrameIndex() const { return m_frameIndex; } // Get the frame index
     ComPtr<ID3D12Device>& GetDevice() { return m_device; } // Return the D3D12 device
     ComPtr<IDXGISwapChain3>& GetSwapChain() { return m_swapChain; }
@@ -18,6 +22,7 @@ public:
     ComPtr<ID3D12Resource>* GetRenderTargets() { return m_renderTargets; }
     CommandController* GetCommands() { return m_commands; }
     float* GetBGColor() { return m_bgColor; }
+    UINT GetRTVDescriptorSize() const { return m_rtvDescriptorSize; }
 
     // Methods
     void ConfigurePipeline(bool _userWarpDevice, HWND _hwnd, int _wWidth, int _wHeight); // Configure the pipeline
@@ -37,7 +42,9 @@ private:
     void CreateViewport(int _width, int _height);
 
     // Members
-    static const UINT m_frameCount = 2; // The number of frames in the swap chain
+    static const UINT m_postFrameCount = 1;
+    static const UINT m_swapChainCount = 2;
+    static const UINT m_frameCount = m_postFrameCount + m_swapChainCount;
     ComPtr<IDXGIFactory4> m_factory; // The DXGI factory
     ComPtr<ID3D12Device> m_device; // The D3D12 device
     ComPtr<IDXGISwapChain3> m_swapChain;
@@ -56,4 +63,5 @@ private:
     bool m_initialized;
 
     float m_bgColor[4];
+    PostProcessor* m_postProcessor;
 };
