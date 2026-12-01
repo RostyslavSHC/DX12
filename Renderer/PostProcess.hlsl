@@ -25,45 +25,46 @@ VS_OUTPUT VSMain(VS_INPUT input)
     return output;
 }
 
-static const float offset = 1.0 / 300.0;
+static const float offset = 1.0 / 2000.0;
 Texture2D SceneTexture : register(t0);
 SamplerState PointSampler : register(s0);
 
 float4 PSMain(VS_OUTPUT input) : SV_Target
 {
-    // Offset definitions
-    float2 offsets[9] =
+    // Sobel Kernels
+    float Gx[9] =
     {
-        float2(-offset, offset), // top-left
-        float2(0.0f, offset), // top-center
-        float2(offset, offset), // top-right
-        float2(-offset, 0.0f), // center-left
-        float2(0.0f, 0.0f), // center-center
-        float2(offset, 0.0f), // center-right
-        float2(-offset, -offset), // bottom-left
-        float2(0.0f, -offset), // bottom-center
-        float2(offset, -offset) // bottom-right
+        -1, 0, 1,
+        -2, 0, 2,
+        -1, 0, 1
     };
 
-    // Sharpen kernel
-    float kernel[9] =
+    float Gy[9] =
     {
-        -1, -1, -1,
-        -1, 9, -1,
-        -1, -1, -1
+        -1, -2, -1,
+         0, 0, 0,
+         1, 2, 1
     };
 
-    float3 sampleTex[9];
-    for (int i = 0; i < 9; i++)
+    float edgeX = 0;
+    float edgeY = 0;
+    for (int i = 0; i < 3; i++)
     {
-        sampleTex[i] = SceneTexture.Sample(PointSampler, input.UV + offsets[i]).rgb;
+        for (int j = 0; j < 3; j++)
+        {
+            float2 off = float2(i - 1, j - 1) * offset;
+            float3 sample = SceneTexture.Sample(PointSampler, input.UV + off).rgb;
+
+            // Convert to grayscale (Luminance)
+            float intensity = mul(sample, float3(0.299, 0.587, 0.114));
+
+            int index = i * 3 + j;
+            edgeX += intensity * Gx[index];
+            edgeY += intensity * Gy[index];
+        }
     }
 
-    float3 col = float3(0.0, 0.0, 0.0);
-    for (int j = 0; j < 9; j++)
-    {
-        col += sampleTex[j] * kernel[j];
-    }
-
-    return float4(col, 1.0f);
+    // Calculate total magnitude: sqrt(Gx^2 + Gy^2)
+    float magnitude = sqrt(edgeX * edgeX + edgeY * edgeY);
+    return float4(magnitude.xxx, 1.0f);
 }
