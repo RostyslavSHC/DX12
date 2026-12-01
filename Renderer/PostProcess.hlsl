@@ -25,6 +25,7 @@ VS_OUTPUT VSMain(VS_INPUT input)
     return output;
 }
 
+
 // static const float offset = 1.0 / 2000.0; // Increased the offset because the original value was too small for our screen resolution, resulting in a black screen
 static const float offset = 1.0 / 300.0;
 Texture2D SceneTexture : register(t0);
