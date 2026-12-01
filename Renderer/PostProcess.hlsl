@@ -31,5 +31,5 @@ SamplerState PointSampler : register(s0);
 float4 PSMain(VS_OUTPUT input) : SV_Target
 {
     float3 color = SceneTexture.Sample(PointSampler, input.UV).rgb;
-    return float4(color, 1.0f);
+    return float4(1 - color, 1.0f);
 }
