@@ -186,3 +186,4 @@ void OBJLoader::TryExtractMap(string _line, string _signature, string& _map)
         _map = _line;
     }
 }
+
