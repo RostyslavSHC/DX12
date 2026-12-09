@@ -304,7 +304,22 @@ void Mesh::CreateInstanceBuffer(const vector<InstanceData>& _instances)
 
 
 
+void Mesh::UpdateInstanceBuffer(const vector<InstanceData>& _instances)
+{
+    M_ASSERT(m_instanceBuffer.Get() != nullptr, "Instance buffer has not been created.");
 
+    UINT instanceBufferSize = static_cast<UINT>(_instances.size() * sizeof(InstanceData));
+    M_ASSERT(instanceBufferSize == m_instanceBufferView.SizeInBytes, "Invalid instance buffer size.");
+
+    UINT8* pInstanceDataBegin;
+    CD3DX12_RANGE readRange(0, 0);
+
+    M_ASSERT(SUCCEEDED(m_instanceBuffer->Map(0, &readRange, reinterpret_cast<void**>(&pInstanceDataBegin))),
+        "Failed to map instance buffer");
+
+    memcpy(pInstanceDataBegin, _instances.data(), instanceBufferSize);
+    m_instanceBuffer->Unmap(0, nullptr);
+}
 
 
 

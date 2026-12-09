@@ -5,6 +5,7 @@
 #include "ShaderPhong.h"
 #include "ShaderColor.h"
 #include "ShaderSkybox.h"
+#include "ShaderSobel.h"
 
 GameController::GameController()
 {
@@ -66,7 +67,8 @@ double GameController::GetTime()
 
 
 
-void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong)
+// void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong)
+void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong, ShaderSobel* _shaderSobel)
 {
     Unit* light = new Unit();
     light->Initialize("..\\Assets\\Models\\Teapot.obj", _shaderColor);
@@ -113,6 +115,43 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
     unit->SetPosition({ 0.0f, 0.0f, 0.0f });
     unit->SetScale({ 1.0f, 1.0f, 1.0f });
     _units.push_back(unit);
+
+
+
+
+
+
+
+
+
+    // Small fighter
+    vector<InstanceData> smallInstances;
+
+    InstanceData instanceData;
+
+    XMMATRIX worldMatrix = XMMatrixScaling(0.0001f, 0.0001f, 0.0001f);
+
+    XMStoreFloat4x4(&instanceData.world, XMMatrixTranspose(worldMatrix));
+
+    XMVECTOR det;
+    XMMATRIX invWorld = XMMatrixInverse(&det, worldMatrix);
+    XMStoreFloat4x4(&instanceData.invWorld, XMMatrixTranspose(invWorld));
+
+    smallInstances.push_back(instanceData);
+
+    Unit* smallUnit = new Unit();
+    // smallUnit->Initialize("..\\Assets\\Models\\Fighter.obj", _shaderSobel, &smallInstances);
+    smallUnit->Initialize("..\\Assets\\Models\\Fighter.obj", _shaderPhong, &smallInstances);
+    _units.push_back(smallUnit);
+
+
+
+
+
+
+
+
+
 }
 
 
@@ -130,10 +169,21 @@ void GameController::Run()
     ShaderColor shaderColor = ShaderColor();
     shaderColor.Initialize();
 
+
+
+
     ShaderPhong shaderPhong = ShaderPhong();
     shaderPhong.Initialize();
 
-    SceneInitialize(units, &shaderColor, &shaderPhong);
+    ShaderSobel shaderSobel = ShaderSobel();
+    shaderSobel.Initialize();
+
+    SceneInitialize(units, &shaderColor, &shaderPhong, &shaderSobel);
+
+
+
+
+
 
     m_renderer->GetBGColor()[0] = 0.0f;
     m_renderer->GetBGColor()[1] = 0.0f;
@@ -156,6 +206,7 @@ void GameController::Run()
 
         shaderColor.ResetCurrentObjectIndex();
         shaderPhong.ResetCurrentObjectIndex();
+        shaderSobel.ResetCurrentObjectIndex();
 
         m_renderer->Render(units, Camera::Current()->GetViewProjection());
     }

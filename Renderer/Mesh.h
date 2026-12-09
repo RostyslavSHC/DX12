@@ -20,6 +20,7 @@ public:
 
     // Methods
     void Initialize(string _filename, Shader* _shader, vector<InstanceData>* _instances = nullptr);
+    void UpdateInstanceBuffer(const vector<InstanceData>& _instances);
     virtual void Render(XMMATRIX _viewProj);
 
 private:
