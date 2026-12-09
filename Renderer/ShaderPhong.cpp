@@ -73,7 +73,30 @@ void ShaderPhong::SetPipelineState(IRenderable* _renderable, PipelineStateDefs _
         // 4. 40 Degrees, 10.0f - Softer falloff inside the cone
     }
 
-    cbData->LightCount = 1;
+    // cbData->LightCount = 1;
+    // Red light
+    XMStoreFloat4(&cbData->lights[1].AmbientColor, FXMVECTOR{ 0.0f, 0.0f, 0.0f, 1.0f });
+    XMStoreFloat3(&cbData->lights[1].Position, FXMVECTOR{ 0.0f, 0.0f, -2.0f });
+    XMStoreFloat4(&cbData->lights[1].Color, FXMVECTOR{ 0.6f, 0.0f, 0.0f, 1.0f });
+    XMStoreFloat3(&cbData->lights[1].ConstLinQuad, FXMVECTOR{ 1.0f, 0.02f, 0.005f });
+    cbData->LightCount = 2;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     cbData->InstancingEnabled = _renderable->IsInstanced();
     // ---------- PROBLEM: Camera class doesn't have a GetPosition() method, and XMStoreFloat4 requires XMVECTOR ----------
     // XMStoreFloat4(&cbData->CameraPosition, Camera::Current()->GetPosition());
