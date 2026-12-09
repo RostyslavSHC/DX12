@@ -44,7 +44,8 @@ float GameController::RndF(float _min, float _max)
 {
     static std::random_device rd; // Provides a non-deterministic seed source
     static std::mt19937 engine(rd()); // Standard Mersenne Twister 19937 generator
-    static std::uniform_real_distribution<float> distribution(_min, _max);
+    // static std::uniform_real_distribution<float> distribution(_min, _max);
+    std::uniform_real_distribution<float> distribution(_min, _max);
 
     return distribution(engine);
 }
@@ -81,25 +82,38 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
 
     vector<InstanceData> instances;
 
+    /*
     XMFLOAT3 positions[4] =
     {
-        /*
+        *
         { -1.0f, 0.0f, 0.7f },
         { 1.0f, 0.0f, 0.7f },
         { -1.0f, 0.0f, -0.7f },
         { 1.0f, 0.0f, -0.7f }
-        */
+        *
         { -0.9f,  0.55f, -0.40f },
         { 0.9f,  0.55f, -0.40f },
         { -0.9f, -0.35f, -0.30f },
         { 0.9f, -0.35f, -0.30f }
     };
+    */
+
+    m_largeFighterPositions[0] = { -0.9f,  0.55f, -0.40f };
+    m_largeFighterPositions[1] = { 0.9f,  0.55f, -0.40f };
+    m_largeFighterPositions[2] = { -0.9f, -0.35f, -0.30f };
+    m_largeFighterPositions[3] = { 0.9f, -0.35f, -0.30f };
 
     for (int count = 0; count < 4; count++)
     {
         InstanceData instanceData;
 
-        XMMATRIX worldMatrix = XMMatrixScaling(0.00048f, 0.00048f, 0.00048f) * XMMatrixTranslation(positions[count].x, positions[count].y, positions[count].z);
+        // XMMATRIX worldMatrix = XMMatrixScaling(0.00048f, 0.00048f, 0.00048f) * XMMatrixTranslation(positions[count].x, positions[count].y, positions[count].z);
+
+        XMMATRIX worldMatrix = XMMatrixScaling(0.00048f, 0.00048f, 0.00048f) * XMMatrixTranslation(
+                m_largeFighterPositions[count].x,
+                m_largeFighterPositions[count].y,
+                m_largeFighterPositions[count].z);
+
 
         XMStoreFloat4x4(&instanceData.world, XMMatrixTranspose(worldMatrix));
 
@@ -120,30 +134,41 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
 
 
 
+    // Small fighters
+    for (int count = 0; count < 100; count++)
+    {
+        SmallFighterData fighterData;
 
+        fighterData.position =
+        {
+            RndF(-1.5f, 1.5f),
+            RndF(-0.8f, 0.8f),
+            RndF(-0.5f, 0.8f)
+        };
 
+        fighterData.targetIndex = rand() % 4;
+        fighterData.destination = m_largeFighterPositions[fighterData.targetIndex];
 
+        m_smallFighterData.push_back(fighterData);
 
-    // Small fighter
-    vector<InstanceData> smallInstances;
+        InstanceData instanceData;
 
-    InstanceData instanceData;
+        XMMATRIX worldMatrix = XMMatrixScaling(0.0001f, 0.0001f, 0.0001f) * XMMatrixTranslation(
+                fighterData.position.x,
+                fighterData.position.y,
+                fighterData.position.z);
 
-    XMMATRIX worldMatrix = XMMatrixScaling(0.0001f, 0.0001f, 0.0001f);
+        XMStoreFloat4x4(&instanceData.world, XMMatrixTranspose(worldMatrix));
 
-    XMStoreFloat4x4(&instanceData.world, XMMatrixTranspose(worldMatrix));
+        XMVECTOR det;
+        XMMATRIX invWorld = XMMatrixInverse(&det, worldMatrix);
+        XMStoreFloat4x4(&instanceData.invWorld, XMMatrixTranspose(invWorld));
 
-    XMVECTOR det;
-    XMMATRIX invWorld = XMMatrixInverse(&det, worldMatrix);
-    XMStoreFloat4x4(&instanceData.invWorld, XMMatrixTranspose(invWorld));
-
-    smallInstances.push_back(instanceData);
+        m_smallInstances.push_back(instanceData);
+    }
 
     m_smallFighters = new Unit();
-    m_smallFighters->Initialize("..\\Assets\\Models\\Fighter.obj", _shaderPhong, &smallInstances);
-
-
-
+    m_smallFighters->Initialize("..\\Assets\\Models\\Fighter.obj", _shaderPhong, &m_smallInstances);
 
 
 
@@ -151,6 +176,78 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
 
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+void GameController::UpdateSmallFighters(float _deltaTime)
+{
+    const float speed = 0.3f;
+
+    for (size_t count = 0; count < m_smallFighterData.size(); count++)
+    {
+        SmallFighterData& fighterData = m_smallFighterData[count];
+
+        XMVECTOR position = XMLoadFloat3(&fighterData.position);
+        XMVECTOR destination = XMLoadFloat3(&fighterData.destination);
+
+        XMVECTOR direction = destination - position;
+        float distance = XMVectorGetX(XMVector3Length(direction));
+
+        if (distance <= speed * _deltaTime)
+        {
+            fighterData.position = fighterData.destination;
+
+            int targetIndex;
+
+            do
+            {
+                targetIndex = rand() % 4;
+            } while (targetIndex == fighterData.targetIndex);
+
+            fighterData.targetIndex = targetIndex;
+            fighterData.destination = m_largeFighterPositions[targetIndex];
+        }
+        else
+        {
+            direction = XMVector3Normalize(direction);
+            position += direction * speed * _deltaTime;
+
+            XMStoreFloat3(&fighterData.position, position);
+        }
+
+        XMMATRIX worldMatrix = XMMatrixScaling(0.0001f, 0.0001f, 0.0001f) * XMMatrixTranslation(
+                fighterData.position.x,
+                fighterData.position.y,
+                fighterData.position.z);
+
+        XMStoreFloat4x4(&m_smallInstances[count].world, XMMatrixTranspose(worldMatrix));
+
+        XMVECTOR det;
+        XMMATRIX invWorld = XMMatrixInverse(&det, worldMatrix);
+
+        XMStoreFloat4x4(&m_smallInstances[count].invWorld, XMMatrixTranspose(invWorld));
+    }
+
+    m_smallFighters->UpdateInstanceBuffer(m_smallInstances);
+}
+
+
+
+
+
+
+
+
 
 
 
@@ -191,6 +288,7 @@ void GameController::Run()
     // Main message loop
     MSG msg = {};
     bool running = true;
+    double previousTime = GetTime();
 
     while (running)
     {
@@ -202,6 +300,11 @@ void GameController::Run()
         }
 
         if (!running) break;
+        double currentTime = GetTime();
+        float deltaTime = static_cast<float>(currentTime - previousTime);
+        previousTime = currentTime;
+
+        UpdateSmallFighters(deltaTime);
 
         shaderColor.ResetCurrentObjectIndex();
         shaderPhong.ResetCurrentObjectIndex();

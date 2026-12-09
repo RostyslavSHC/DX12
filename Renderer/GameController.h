@@ -9,6 +9,13 @@ class ShaderPhong;
 class IRenderable;
 class Unit;
 
+struct SmallFighterData
+{
+    XMFLOAT3 position;
+    XMFLOAT3 destination;
+    int targetIndex;
+};
+
 class GameController : public Singleton<GameController>
 {
 public:
@@ -25,6 +32,7 @@ private:
     void SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong);
     float RndF(float _min, float _max);
     double GetTime();
+    void UpdateSmallFighters(float _deltaTime);
 
     // Members
     WindowController* m_windowC;
@@ -32,4 +40,8 @@ private:
     // Camera* m_camera;
     ToolsController* m_toolsC;
     Unit* m_smallFighters;
+
+    XMFLOAT3 m_largeFighterPositions[4];
+    vector<SmallFighterData> m_smallFighterData;
+    vector<InstanceData> m_smallInstances;
 };
