@@ -99,6 +99,7 @@ void ShaderPhong::SetPipelineState(IRenderable* _renderable, PipelineStateDefs _
 
 
 
+
     cbData->InstancingEnabled = _renderable->IsInstanced();
     // ---------- PROBLEM: Camera class doesn't have a GetPosition() method, and XMStoreFloat4 requires XMVECTOR ----------
     // XMStoreFloat4(&cbData->CameraPosition, Camera::Current()->GetPosition());
