@@ -13,6 +13,9 @@ GameController::GameController()
     // m_camera = nullptr;
     m_toolsC = nullptr;
     m_smallFighters = nullptr;
+    m_largeFighters = nullptr;
+    // m_selectedFighterIndex = -1; ----------------------------------------------------------
+    m_selectedFighterIndex = 0;
 }
 
 GameController::~GameController()
@@ -80,7 +83,7 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
     light->SetScale(XMFLOAT3(0.0005f, 0.0005f, 0.0005f));
     _units.push_back(light);
 
-    vector<InstanceData> instances;
+    // vector<InstanceData> instances;
 
     /*
     XMFLOAT3 positions[4] =
@@ -105,6 +108,7 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
 
     for (int count = 0; count < 4; count++)
     {
+        m_largeFighterOriginalPositions[count] = m_largeFighterPositions[count];
         InstanceData instanceData;
 
         // XMMATRIX worldMatrix = XMMatrixScaling(0.00048f, 0.00048f, 0.00048f) * XMMatrixTranslation(positions[count].x, positions[count].y, positions[count].z);
@@ -121,14 +125,14 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
         XMMATRIX invWorld = XMMatrixInverse(&det, worldMatrix);
         XMStoreFloat4x4(&instanceData.invWorld, XMMatrixTranspose(invWorld));
 
-        instances.push_back(instanceData);
+        m_largeInstances.push_back(instanceData);
     }
 
-    Unit* unit = new Unit();
-    unit->Initialize("..\\Assets\\Models\\Fighter.obj", _shaderPhong, &instances);
-    unit->SetPosition({ 0.0f, 0.0f, 0.0f });
-    unit->SetScale({ 1.0f, 1.0f, 1.0f });
-    _units.push_back(unit);
+    m_largeFighters = new Unit();
+    m_largeFighters->Initialize("..\\Assets\\Models\\Fighter.obj", _shaderPhong, &m_largeInstances);
+    m_largeFighters->SetPosition({ 0.0f, 0.0f, 0.0f });
+    m_largeFighters->SetScale({ 1.0f, 1.0f, 1.0f });
+    _units.push_back(m_largeFighters);
 
 
 
@@ -183,6 +187,56 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
 
 
 
+
+
+
+
+void GameController::UpdateLargeFighters(float _deltaTime)
+{
+    const float speed = 0.8f;
+
+    for (int count = 0; count < 4; count++)
+    {
+        XMFLOAT3 targetPosition = m_largeFighterOriginalPositions[count];
+
+        if (count == m_selectedFighterIndex)
+        {
+            targetPosition = { 0.0f, 0.50f, -1.45f };
+        }
+
+        XMVECTOR position = XMLoadFloat3(&m_largeFighterPositions[count]);
+        XMVECTOR destination = XMLoadFloat3(&targetPosition);
+
+        XMVECTOR direction = destination - position;
+        float distance = XMVectorGetX(XMVector3Length(direction));
+
+        if (distance <= speed * _deltaTime)
+        {
+            m_largeFighterPositions[count] = targetPosition;
+        }
+        else
+        {
+            direction = XMVector3Normalize(direction);
+            position += direction * speed * _deltaTime;
+
+            XMStoreFloat3(&m_largeFighterPositions[count], position);
+        }
+
+        XMMATRIX worldMatrix = XMMatrixScaling(0.00048f, 0.00048f, 0.00048f) * XMMatrixTranslation(
+                m_largeFighterPositions[count].x,
+                m_largeFighterPositions[count].y,
+                m_largeFighterPositions[count].z);
+
+        XMStoreFloat4x4(&m_largeInstances[count].world, XMMatrixTranspose(worldMatrix));
+
+        XMVECTOR det;
+        XMMATRIX invWorld = XMMatrixInverse(&det, worldMatrix);
+
+        XMStoreFloat4x4(&m_largeInstances[count].invWorld, XMMatrixTranspose(invWorld));
+    }
+
+    m_largeFighters->UpdateInstanceBuffer(m_largeInstances);
+}
 
 
 
@@ -304,6 +358,7 @@ void GameController::Run()
         float deltaTime = static_cast<float>(currentTime - previousTime);
         previousTime = currentTime;
 
+        UpdateLargeFighters(deltaTime);
         UpdateSmallFighters(deltaTime);
 
         shaderColor.ResetCurrentObjectIndex();
@@ -320,6 +375,7 @@ void GameController::Run()
         delete u;
     }
     units.clear();
+    m_largeFighters = nullptr;
     delete m_smallFighters;
     m_smallFighters = nullptr;
 
