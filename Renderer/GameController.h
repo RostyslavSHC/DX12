@@ -8,6 +8,7 @@ class ShaderColor;
 class ShaderPhong;
 class IRenderable;
 class Unit;
+class ShaderWindow;
 
 struct SmallFighterData
 {
@@ -34,6 +35,10 @@ private:
     double GetTime();
     void UpdateSmallFighters(float _deltaTime);
     void UpdateLargeFighters(float _deltaTime);
+    void InitializeFighterPicking();
+    void PickLargeFighter(int _mouseX, int _mouseY);
+    void InitializeSmallFighters(ShaderPhong* _shaderPhong);
+    void InitializeWindow(ShaderWindow* _shaderWindow);
 
     // Members
     WindowController* m_windowC;
@@ -50,4 +55,7 @@ private:
     vector<InstanceData> m_largeInstances;
     XMFLOAT3 m_largeFighterOriginalPositions[4];
     int m_selectedFighterIndex;
+
+    vector<XMFLOAT3> m_fighterVertices;
+    Unit* m_redWindow;
 };

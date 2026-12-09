@@ -90,6 +90,9 @@
     <ClCompile Include="SobelProcessor.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="ShaderWindow.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="StandardIncludes.h">
@@ -164,6 +167,9 @@
     <ClInclude Include="SobelProcessor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="ShaderWindow.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -185,6 +191,9 @@
       <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Sobel.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Window.hlsl">
       <Filter>Shaders</Filter>
     </FxCompile>
   </ItemGroup>

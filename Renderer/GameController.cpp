@@ -6,6 +6,10 @@
 #include "ShaderColor.h"
 #include "SobelProcessor.h"
 
+#include "OBJLoader.h"
+#include <DirectXCollision.h>
+#include "ShaderWindow.h"
+
 GameController::GameController()
 {
     m_windowC = nullptr;
@@ -14,8 +18,9 @@ GameController::GameController()
     m_toolsC = nullptr;
     m_smallFighters = nullptr;
     m_largeFighters = nullptr;
-    // m_selectedFighterIndex = -1; ----------------------------------------------------------
-    m_selectedFighterIndex = 0;
+    m_selectedFighterIndex = -1;
+    // m_selectedFighterIndex = 0;
+    m_redWindow = nullptr;
 }
 
 GameController::~GameController()
@@ -65,7 +70,22 @@ double GameController::GetTime()
 
 
 
+void GameController::InitializeFighterPicking()
+{
+    OBJLoader objLoader;
+    objLoader.ReadFile("..\\Assets\\Models\\Fighter.obj");
+    objLoader.ProcessOBJ();
 
+    for (auto& vertex : objLoader.GetVertices())
+    {
+        m_fighterVertices.push_back(
+            {
+                vertex.pos.x,
+                vertex.pos.y,
+                vertex.pos.z
+            });
+    }
+}
 
 
 
@@ -133,12 +153,24 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
     m_largeFighters->SetPosition({ 0.0f, 0.0f, 0.0f });
     m_largeFighters->SetScale({ 1.0f, 1.0f, 1.0f });
     _units.push_back(m_largeFighters);
+    InitializeFighterPicking();
+}
 
 
 
+void GameController::InitializeWindow(ShaderWindow* _shaderWindow)
+{
+    m_redWindow = new Unit();
+    m_redWindow->Initialize("..\\Assets\\Models\\Window.obj", _shaderWindow);
+
+    m_redWindow->SetPosition({ 0.008f, 0.46f, -1.41f });
+    m_redWindow->SetScale({ 0.105f, 0.105f, 0.115f });
+    m_redWindow->SetRotation({ 0.0f, XM_PI - XMConvertToRadians(5.0f), 0.0f });
+}
 
 
-    // Small fighters
+void GameController::InitializeSmallFighters(ShaderPhong* _shaderPhong)
+{
     for (int count = 0; count < 100; count++)
     {
         SmallFighterData fighterData;
@@ -157,7 +189,8 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
 
         InstanceData instanceData;
 
-        XMMATRIX worldMatrix = XMMatrixScaling(0.0001f, 0.0001f, 0.0001f) * XMMatrixTranslation(
+        XMMATRIX worldMatrix = XMMatrixScaling(0.0001f, 0.0001f, 0.0001f) *
+            XMMatrixTranslation(
                 fighterData.position.x,
                 fighterData.position.y,
                 fighterData.position.z);
@@ -173,13 +206,86 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
 
     m_smallFighters = new Unit();
     m_smallFighters->Initialize("..\\Assets\\Models\\Fighter.obj", _shaderPhong, &m_smallInstances);
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void GameController::PickLargeFighter(int _mouseX, int _mouseY)
+{
+    float width = static_cast<float>(m_windowC->GetWindowWidth());
+    float height = static_cast<float>(m_windowC->GetWindowHeight());
+
+    XMMATRIX view = Camera::Current()->GetView();
+    XMMATRIX projection = Camera::Current()->GetProjection();
+
+    XMVECTOR nearPoint = XMVector3Unproject(XMVectorSet((float)_mouseX, (float)_mouseY, 0.0f, 1.0f), 0.0f, 0.0f, width, height, 0.0f, 1.0f, projection, view, XMMatrixIdentity());
+
+    XMVECTOR farPoint = XMVector3Unproject(XMVectorSet((float)_mouseX, (float)_mouseY, 1.0f, 1.0f), 0.0f, 0.0f, width, height, 0.0f, 1.0f, projection, view, XMMatrixIdentity());
+
+    XMVECTOR direction = XMVector3Normalize(farPoint - nearPoint);
+
+    float closestDistance = 100.0f;
+    int selectedIndex = -1;
+
+    for (int count = 0; count < 4; count++)
+    {
+        XMMATRIX worldMatrix = XMMatrixTranspose(XMLoadFloat4x4(&m_largeInstances[count].world));
+
+        for (size_t j = 0; j + 2 < m_fighterVertices.size(); j += 3)
+        {
+            XMVECTOR v0 = XMVector3TransformCoord(XMLoadFloat3(&m_fighterVertices[j]), worldMatrix);
+
+            XMVECTOR v1 = XMVector3TransformCoord(XMLoadFloat3(&m_fighterVertices[j + 1]), worldMatrix);
+
+            XMVECTOR v2 = XMVector3TransformCoord(XMLoadFloat3(&m_fighterVertices[j + 2]), worldMatrix);
+
+            float distance;
+
+            if (TriangleTests::Intersects(
+                nearPoint, direction, v0, v1, v2, distance))
+            {
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    selectedIndex = count;
+                }
+            }
+        }
+    }
+
+    if (selectedIndex != -1)
+    {
+        m_selectedFighterIndex = selectedIndex;
+    }
+}
+
+
+
+
+
+
+
+
 
 
 
@@ -193,7 +299,7 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
 
 void GameController::UpdateLargeFighters(float _deltaTime)
 {
-    const float speed = 0.8f;
+	const float speed = 0.3f; // Speed of large fighters
 
     for (int count = 0; count < 4; count++)
     {
@@ -245,7 +351,7 @@ void GameController::UpdateLargeFighters(float _deltaTime)
 
 void GameController::UpdateSmallFighters(float _deltaTime)
 {
-    const float speed = 0.3f;
+	const float speed = 0.15f; // Speed of small fighters
 
     for (size_t count = 0; count < m_smallFighterData.size(); count++)
     {
@@ -332,6 +438,13 @@ void GameController::Run()
 
 
 
+    ShaderWindow shaderWindow = ShaderWindow();
+    shaderWindow.Initialize();
+
+    InitializeWindow(&shaderWindow);
+    units.push_back(m_redWindow);
+
+
 
 
 
@@ -349,6 +462,12 @@ void GameController::Run()
         while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
         {
             if (msg.message == WM_QUIT) running = false;
+
+            if (msg.message == WM_LBUTTONDOWN && msg.hwnd == m_windowC->GetHWND())
+            {
+                PickLargeFighter((int)(short)LOWORD(msg.lParam), (int)(short)HIWORD(msg.lParam));
+            }
+
             TranslateMessage(&msg);
             DispatchMessage(&msg);
         }
@@ -358,16 +477,35 @@ void GameController::Run()
         float deltaTime = static_cast<float>(currentTime - previousTime);
         previousTime = currentTime;
 
+
+
+
+
         UpdateLargeFighters(deltaTime);
-        UpdateSmallFighters(deltaTime);
+
+        bool renderSmallFighters = m_toolsC->GetFightersData();
+
+        if (renderSmallFighters && m_smallFighters == nullptr)
+        {
+            InitializeSmallFighters(&shaderPhong);
+        }
+        else if (m_smallFighters != nullptr)
+        {
+            UpdateSmallFighters(deltaTime);
+        }
+
+
+
+
 
         shaderColor.ResetCurrentObjectIndex();
         shaderPhong.ResetCurrentObjectIndex();
+        shaderWindow.ResetCurrentObjectIndex();
         // shaderSobel.ResetCurrentObjectIndex();
 
         // m_renderer->Render(units, Camera::Current()->GetViewProjection());
         // m_renderer->Render(units, Camera::Current()->GetViewProjection(), &sobelProcessor, m_smallFighters);
-        m_renderer->Render(units, Camera::Current()->GetViewProjection(), &sobelProcessor, m_toolsC->GetFightersData() ? m_smallFighters : nullptr);
+        m_renderer->Render(units, Camera::Current()->GetViewProjection(), &sobelProcessor, renderSmallFighters ? m_smallFighters : nullptr);
     }
 
     for (auto u : units)
@@ -376,6 +514,7 @@ void GameController::Run()
     }
     units.clear();
     m_largeFighters = nullptr;
+    m_redWindow = nullptr;
     delete m_smallFighters;
     m_smallFighters = nullptr;
 

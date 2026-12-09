@@ -175,6 +175,7 @@
     <ClCompile Include="ShaderPostProcess.cpp" />
     <ClCompile Include="ShaderSkybox.cpp" />
     <ClCompile Include="ShaderSobel.cpp" />
+    <ClCompile Include="ShaderWindow.cpp" />
     <ClCompile Include="Singleton.h" />
     <ClCompile Include="Skybox.cpp" />
     <ClCompile Include="SobelProcessor.cpp" />
@@ -201,6 +202,7 @@
     <ClInclude Include="ShaderPostProcess.h" />
     <ClInclude Include="ShaderSkybox.h" />
     <ClInclude Include="ShaderSobel.h" />
+    <ClInclude Include="ShaderWindow.h" />
     <ClInclude Include="Skybox.h" />
     <ClInclude Include="SobelProcessor.h" />
     <ClInclude Include="StandardIncludes.h" />
@@ -239,6 +241,9 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </FxCompile>
     <FxCompile Include="Sobel.hlsl">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="Window.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
     </FxCompile>
   </ItemGroup>
