@@ -75,11 +75,12 @@ void ShaderPhong::SetPipelineState(IRenderable* _renderable, PipelineStateDefs _
 
     // cbData->LightCount = 1;
     // Red light
+    // Red light with localized illumination
     cbData->lights[1] = {};
     XMStoreFloat4(&cbData->lights[1].AmbientColor, FXMVECTOR{ 0.0f, 0.0f, 0.0f, 1.0f });
-    XMStoreFloat3(&cbData->lights[1].Position, FXMVECTOR{ 0.0f, 0.5f, -3.0f });
-    XMStoreFloat4(&cbData->lights[1].Color, FXMVECTOR{ 0.4f, 0.0f, 0.0f, 1.0f });
-    XMStoreFloat3(&cbData->lights[1].ConstLinQuad, FXMVECTOR{ 1.0f, 0.02f, 0.005f });
+    XMStoreFloat3(&cbData->lights[1].Position, FXMVECTOR{ 0.0f, 0.55f, -2.15f });
+    XMStoreFloat4(&cbData->lights[1].Color, FXMVECTOR{ 0.8f, 0.0f, 0.0f, 1.0f });
+    XMStoreFloat3(&cbData->lights[1].ConstLinQuad, FXMVECTOR{ 1.0f, 0.35f, 0.25f });
     cbData->LightCount = 2;
 
 
