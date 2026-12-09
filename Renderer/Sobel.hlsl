@@ -75,5 +75,12 @@ float4 PSMain(VS_OUTPUT input) : SV_Target
 
     float magnitude = sqrt(edgeX * edgeX + edgeY * edgeY);
 
-    return float4(magnitude, magnitude, magnitude, 1.0f);
+    float alpha = SceneTexture.Sample(PointSampler, input.UV).a;
+
+    if (alpha == 0.0f)
+    {
+        discard;
+    }
+
+    return float4(magnitude, magnitude, magnitude, alpha);
 }

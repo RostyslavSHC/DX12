@@ -7,7 +7,7 @@ class ToolsController;
 class ShaderColor;
 class ShaderPhong;
 class IRenderable;
-class ShaderSobel;
+class Unit;
 
 class GameController : public Singleton<GameController>
 {
@@ -22,14 +22,14 @@ public:
 
 private:
     // Methods
-    // void SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong);
-    void SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong, ShaderSobel* _shaderSobel);
-	float RndF(float _min, float _max);
+    void SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong);
+    float RndF(float _min, float _max);
     double GetTime();
 
-	// Members
+    // Members
     WindowController* m_windowC;
     Renderer* m_renderer;
     // Camera* m_camera;
     ToolsController* m_toolsC;
+    Unit* m_smallFighters;
 };

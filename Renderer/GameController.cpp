@@ -4,8 +4,7 @@
 #include "Unit.h"
 #include "ShaderPhong.h"
 #include "ShaderColor.h"
-#include "ShaderSkybox.h"
-#include "ShaderSobel.h"
+#include "SobelProcessor.h"
 
 GameController::GameController()
 {
@@ -13,6 +12,7 @@ GameController::GameController()
     m_renderer = nullptr;
     // m_camera = nullptr;
     m_toolsC = nullptr;
+    m_smallFighters = nullptr;
 }
 
 GameController::~GameController()
@@ -67,8 +67,8 @@ double GameController::GetTime()
 
 
 
-// void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong)
-void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong, ShaderSobel* _shaderSobel)
+void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong)
+// void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong, ShaderSobel* _shaderSobel)
 {
     Unit* light = new Unit();
     light->Initialize("..\\Assets\\Models\\Teapot.obj", _shaderColor);
@@ -139,10 +139,8 @@ void GameController::SceneInitialize(vector<IRenderable*>& _units, ShaderColor* 
 
     smallInstances.push_back(instanceData);
 
-    Unit* smallUnit = new Unit();
-    // smallUnit->Initialize("..\\Assets\\Models\\Fighter.obj", _shaderSobel, &smallInstances);
-    smallUnit->Initialize("..\\Assets\\Models\\Fighter.obj", _shaderPhong, &smallInstances);
-    _units.push_back(smallUnit);
+    m_smallFighters = new Unit();
+    m_smallFighters->Initialize("..\\Assets\\Models\\Fighter.obj", _shaderPhong, &smallInstances);
 
 
 
@@ -175,10 +173,11 @@ void GameController::Run()
     ShaderPhong shaderPhong = ShaderPhong();
     shaderPhong.Initialize();
 
-    ShaderSobel shaderSobel = ShaderSobel();
-    shaderSobel.Initialize();
+    SobelProcessor sobelProcessor = SobelProcessor();
+    sobelProcessor.Initialize();
 
-    SceneInitialize(units, &shaderColor, &shaderPhong, &shaderSobel);
+    // SceneInitialize(units, &shaderColor, &shaderPhong, &shaderSobel);
+    SceneInitialize(units, &shaderColor, &shaderPhong);
 
 
 
@@ -206,9 +205,11 @@ void GameController::Run()
 
         shaderColor.ResetCurrentObjectIndex();
         shaderPhong.ResetCurrentObjectIndex();
-        shaderSobel.ResetCurrentObjectIndex();
+        // shaderSobel.ResetCurrentObjectIndex();
 
-        m_renderer->Render(units, Camera::Current()->GetViewProjection());
+        // m_renderer->Render(units, Camera::Current()->GetViewProjection());
+        // m_renderer->Render(units, Camera::Current()->GetViewProjection(), &sobelProcessor, m_smallFighters);
+        m_renderer->Render(units, Camera::Current()->GetViewProjection(), &sobelProcessor, m_toolsC->GetFightersData() ? m_smallFighters : nullptr);
     }
 
     for (auto u : units)
@@ -216,6 +217,8 @@ void GameController::Run()
         delete u;
     }
     units.clear();
+    delete m_smallFighters;
+    m_smallFighters = nullptr;
 
     delete Camera::Current();
     Camera::SetCurrent(nullptr);

@@ -177,6 +177,7 @@
     <ClCompile Include="ShaderSobel.cpp" />
     <ClCompile Include="Singleton.h" />
     <ClCompile Include="Skybox.cpp" />
+    <ClCompile Include="SobelProcessor.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="ToolsController.cpp" />
     <ClCompile Include="Unit.cpp" />
@@ -201,6 +202,7 @@
     <ClInclude Include="ShaderSkybox.h" />
     <ClInclude Include="ShaderSobel.h" />
     <ClInclude Include="Skybox.h" />
+    <ClInclude Include="SobelProcessor.h" />
     <ClInclude Include="StandardIncludes.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="ToolsController.h" />

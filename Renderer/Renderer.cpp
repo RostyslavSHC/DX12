@@ -1,6 +1,7 @@
 #include "Renderer.h"
 #include "Shader.h"
 #include "PostProcessor.h"
+#include "SobelProcessor.h"
 
 // Default constructor
 Renderer::Renderer()
@@ -303,7 +304,7 @@ void Renderer::CreateFence()
 }
 
 // Render
-void Renderer::Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj)
+void Renderer::Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj, SobelProcessor* _sobelProcessor, IRenderable* _sobelRenderable)
 {
     if (!m_initialized) return;
 
@@ -335,6 +336,11 @@ void Renderer::Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj)
         renderable->GetShader()->IncrementCurrentObjectIndex();
     }
 
+    // Render fighters with Sobel edge detection
+    if (_sobelProcessor != nullptr && _sobelRenderable != nullptr)
+    {
+        _sobelProcessor->RenderFighters(_sobelRenderable, _viewProj, rtvHandle, dsvHandle);
+    }
     // Step 2: Transition scene texture to shader resource
     m_commands->AddBarrier(sceneTexRes, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 
