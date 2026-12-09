@@ -35,7 +35,8 @@ void ShaderPhong::SetPipelineState(IRenderable* _renderable, PipelineStateDefs _
     auto c = r->GetCommands()->GetCommandList().Get();
     auto cbData = reinterpret_cast<CB_Phong*>(ConstantBufferAddress());
 
-    FXMVECTOR lightPos = FXMVECTOR{ 0.0f, 0.5f, -2.5f, 0.0f };
+    // FXMVECTOR lightPos = FXMVECTOR{ 0.0f, 0.5f, -2.5f, 0.0f };
+    FXMVECTOR lightPos = FXMVECTOR{ 0.0f, 1.0f, -2.5f, 0.0f };
 
     XMStoreFloat4(&cbData->material.DiffuseColor, FXMVECTOR{ 1.0f, 1.0f, 1.0f, 1.0f });
     XMStoreFloat(&cbData->material.SpecularStrength, FXMVECTOR{ 4.0f });

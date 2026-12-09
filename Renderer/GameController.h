@@ -4,6 +4,9 @@
 
 class Renderer;
 class ToolsController;
+class ShaderColor;
+class ShaderPhong;
+class IRenderable;
 
 class GameController : public Singleton<GameController>
 {
@@ -18,6 +21,7 @@ public:
 
 private:
     // Methods
+    void SceneInitialize(vector<IRenderable*>& _units, ShaderColor* _shaderColor, ShaderPhong* _shaderPhong);
 	float RndF(float _min, float _max);
     double GetTime();
 
