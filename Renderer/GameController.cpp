@@ -442,7 +442,6 @@ void GameController::Run()
     shaderWindow.Initialize();
 
     InitializeWindow(&shaderWindow);
-    units.push_back(m_redWindow);
 
 
 
@@ -505,7 +504,8 @@ void GameController::Run()
 
         // m_renderer->Render(units, Camera::Current()->GetViewProjection());
         // m_renderer->Render(units, Camera::Current()->GetViewProjection(), &sobelProcessor, m_smallFighters);
-        m_renderer->Render(units, Camera::Current()->GetViewProjection(), &sobelProcessor, renderSmallFighters ? m_smallFighters : nullptr);
+        // m_renderer->Render(units, Camera::Current()->GetViewProjection(), &sobelProcessor, renderSmallFighters ? m_smallFighters : nullptr);
+        m_renderer->Render(units, Camera::Current()->GetViewProjection(), &sobelProcessor, renderSmallFighters ? m_smallFighters : nullptr, m_toolsC->GetWindowData() ? m_redWindow : nullptr);
     }
 
     for (auto u : units)
@@ -514,7 +514,10 @@ void GameController::Run()
     }
     units.clear();
     m_largeFighters = nullptr;
+
+    delete m_redWindow;
     m_redWindow = nullptr;
+
     delete m_smallFighters;
     m_smallFighters = nullptr;
 

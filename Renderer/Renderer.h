@@ -27,7 +27,9 @@ public:
 
     // Methods
     void ConfigurePipeline(bool _userWarpDevice, HWND _hwnd, int _wWidth, int _wHeight); // Configure the pipeline
-    void Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj, SobelProcessor* _sobelProcessor = nullptr, IRenderable* _sobelRenderable = nullptr);
+    
+    // void Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj, SobelProcessor* _sobelProcessor = nullptr, IRenderable* _sobelRenderable = nullptr);
+    void Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj, SobelProcessor* _sobelProcessor = nullptr, IRenderable* _sobelRenderable = nullptr, IRenderable* _transparentRenderable = nullptr);
     void Destroy();
     void WaitForPreviousFrame();
 

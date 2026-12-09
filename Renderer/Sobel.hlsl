@@ -28,21 +28,25 @@ VS_OUTPUT VSMain(VS_INPUT input)
 Texture2D SceneTexture : register(t0);
 SamplerState PointSampler : register(s0);
 
-static const float offset = 1.0 / 1920.0;
-
 float4 PSMain(VS_OUTPUT input) : SV_Target
 {
+    uint width, height;
+    SceneTexture.GetDimensions(width, height);
+
+    float offsetX = 1.25f / width;
+    float offsetY = 1.25f / height;
+
     float2 offsets[9] =
     {
-        float2(-offset, offset),
-        float2(0.0f, offset),
-        float2(offset, offset),
-        float2(-offset, 0.0f),
+        float2(-offsetX, offsetY),
+        float2(0.0f, offsetY),
+        float2(offsetX, offsetY),
+        float2(-offsetX, 0.0f),
         float2(0.0f, 0.0f),
-        float2(offset, 0.0f),
-        float2(-offset, -offset),
-        float2(0.0f, -offset),
-        float2(offset, -offset)
+        float2(offsetX, 0.0f),
+        float2(-offsetX, -offsetY),
+        float2(0.0f, -offsetY),
+        float2(offsetX, -offsetY)
     };
 
     float Gx[9] =
@@ -64,10 +68,11 @@ float4 PSMain(VS_OUTPUT input) : SV_Target
 
     for (int count = 0; count < 9; count++)
     {
-        float3 color = SceneTexture.Sample(
-            PointSampler, input.UV + offsets[count]).rgb;
+        float4 color = SceneTexture.Sample(PointSampler, input.UV + offsets[count]);
 
-        float intensity = dot(color, float3(0.299f, 0.587f, 0.114f));
+        float intensity = dot(color.rgb, float3(0.299f, 0.587f, 0.114f));
+
+        intensity = intensity * 0.4f + color.a * 0.6f;
 
         edgeX += intensity * Gx[count];
         edgeY += intensity * Gy[count];

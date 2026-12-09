@@ -304,7 +304,8 @@ void Renderer::CreateFence()
 }
 
 // Render
-void Renderer::Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj, SobelProcessor* _sobelProcessor, IRenderable* _sobelRenderable)
+// void Renderer::Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj, SobelProcessor* _sobelProcessor, IRenderable* _sobelRenderable)
+void Renderer::Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj, SobelProcessor* _sobelProcessor, IRenderable* _sobelRenderable, IRenderable* _transparentRenderable)
 {
     if (!m_initialized) return;
 
@@ -341,6 +342,24 @@ void Renderer::Render(vector<IRenderable*>& _renderables, XMMATRIX _viewProj, So
     {
         _sobelProcessor->RenderFighters(_sobelRenderable, _viewProj, rtvHandle, dsvHandle);
     }
+    // Render transparent object
+    if (_transparentRenderable != nullptr)
+    {
+        Shader* s = _transparentRenderable->GetShader();
+        s->SetPipelineState(_transparentRenderable);
+        s->BindObjectCB();
+        _transparentRenderable->Render(_viewProj);
+        s->IncrementCurrentObjectIndex();
+    }
+
+
+
+
+
+
+
+
+
     // Step 2: Transition scene texture to shader resource
     m_commands->AddBarrier(sceneTexRes, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 
