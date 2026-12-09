@@ -1,6 +1,6 @@
 #include "ToolsForm.h"
 
-using namespace ToolsGUI; // Namespace
+using namespace ToolsGUI;
 
 //Extern means it can be used outside of the file
 extern "C" __declspec(dllexport)
@@ -13,22 +13,15 @@ void __stdcall ShowToolsForm()
 }
 
 extern "C" __declspec(dllexport)
-bool __stdcall GetToolsRedData()
+bool __stdcall GetToolsFightersData()
 {
     ToolsForm^ form = (ToolsForm^)Application::OpenForms[0];
-    return form->checkBoxRed->Checked;
+    return form->checkBoxFighters->Checked;
 }
 
 extern "C" __declspec(dllexport)
-bool __stdcall GetToolsGreenData()
+bool __stdcall GetToolsWindowData()
 {
     ToolsForm^ form = (ToolsForm^)Application::OpenForms[0];
-    return form->checkBoxGreen->Checked;
-}
-
-extern "C" __declspec(dllexport)
-bool __stdcall GetToolsBlueData()
-{
-    ToolsForm^ form = (ToolsForm^)Application::OpenForms[0];
-    return form->checkBoxBlue->Checked;
+    return form->checkBoxWindow->Checked;
 }

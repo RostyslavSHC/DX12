@@ -11,24 +11,21 @@ public:
 
     // Typedefs
     typedef void(__stdcall* ShowToolsForm)();
-    typedef bool(__stdcall* GetToolsRedData)();
-    typedef bool(__stdcall* GetToolsGreenData)();
-    typedef bool(__stdcall* GetToolsBlueData)();
+    typedef bool(__stdcall* GetToolsFightersData)();
+    typedef bool(__stdcall* GetToolsWindowData)();
 
     // Accessors
-    void ShowForm() const { return m_showForm(); } // Show the form
-    int GetRedData() const { return m_getRedData(); } // Get the red data
-    int GetGreenData() const { return m_getGreenData(); } // Get the green data
-    int GetBlueData() const { return m_getBlueData(); } // Get the blue data
+    void ShowForm() const { return m_showForm(); }
+    bool GetFightersData() const { return m_getFightersData(); }
+    bool GetWindowData() const { return m_getWindowData(); }
 
     // Methods
-    void LoadToolsLibrary(); // Load the tools library
+    void LoadToolsLibrary();
 
 private:
     // Members
     HMODULE m_module;
     ShowToolsForm m_showForm;
-    GetToolsRedData m_getRedData;
-    GetToolsGreenData m_getGreenData;
-    GetToolsBlueData m_getBlueData;
+    GetToolsFightersData m_getFightersData;
+    GetToolsWindowData m_getWindowData;
 };
