@@ -481,12 +481,13 @@ void GameController::Run()
 
 
         UpdateLargeFighters(deltaTime);
-
         bool renderSmallFighters = m_toolsC->GetFightersData();
-
         if (renderSmallFighters && m_smallFighters == nullptr)
         {
             InitializeSmallFighters(&shaderPhong);
+
+            // Exclude initialization time from the next movement update
+            previousTime = GetTime();
         }
         else if (m_smallFighters != nullptr)
         {
